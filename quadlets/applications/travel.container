@@ -1,0 +1,19 @@
+[Unit]
+Description=Oracle travel
+Requires=mongodb.service
+After=mongodb.service
+
+[Container]
+ContainerName=oracle-travel
+Image=ghcr.io/meyersa/travel:latest@sha256:b7fc3c8c3b56a0ef2d96ff549979e9713c641a0525e756916c831f9dc768e005
+Pull=missing
+Network=edge.network:alias=travel
+Network=database.network:alias=travel
+Secret=travel-server-key,type=env,target=SERVER_KEY
+Secret=travel-openai-key,type=env,target=OPENAI_KEY
+Secret=travel-mongo-db,type=env,target=MONGO_DB
+Secret=travel-mongo-url,type=env,target=MONGO_URL
+
+[Service]
+Restart=on-failure
+TimeoutStartSec=900

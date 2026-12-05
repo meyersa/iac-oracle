@@ -1,0 +1,16 @@
+[Unit]
+Description=Oracle cloudsct-backend
+Requires=mongodb.service
+After=mongodb.service
+
+[Container]
+ContainerName=oracle-cloudsct-backend
+Image=ghcr.io/meyersa/cloudsct-backend:latest@sha256:2321e5044d99b5ffc8f6a88707908c3f753499858ae44a48a8c51920963e109e
+Pull=missing
+Network=database.network:alias=cloudsct-backend
+Secret=cloudsct-backend-mongo-db,type=env,target=MONGO_DB
+Secret=cloudsct-backend-mongo-url,type=env,target=MONGO_URL
+
+[Service]
+Restart=on-failure
+TimeoutStartSec=900

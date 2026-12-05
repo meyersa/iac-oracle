@@ -1,0 +1,84 @@
+# Render deployment domains before installing this Traefik file-provider configuration.
+http:
+  routers:
+    meyersa-frontend:
+      rule: "Host(`${FRONTEND_DOMAIN}`)"
+      entryPoints: [websecure]
+      service: meyersa-frontend
+      tls:
+        certResolver: letsencrypt
+    cloudsct-frontend:
+      rule: "Host(`cloudsct.${FRONTEND_DOMAIN}`)"
+      entryPoints: [websecure]
+      service: cloudsct-frontend
+      tls:
+        certResolver: letsencrypt
+    travel:
+      rule: "Host(`travel.${FRONTEND_DOMAIN}`)"
+      entryPoints: [websecure]
+      service: travel
+      tls:
+        certResolver: letsencrypt
+    truthradar-frontend:
+      rule: "Host(`truthradar.${FRONTEND_DOMAIN}`)"
+      entryPoints: [websecure]
+      service: truthradar-frontend
+      tls:
+        certResolver: letsencrypt
+    truthradar-api:
+      rule: "Host(`truthradar.${FRONTEND_DOMAIN}`) && PathPrefix(`/predict`)"
+      entryPoints: [apisecure]
+      service: truthradar-api
+      tls:
+        certResolver: letsencrypt
+    ivt-py:
+      rule: "Host(`ivt-py.${BACKEND_DOMAIN}`)"
+      entryPoints: [websecure]
+      service: ivt-py
+      tls:
+        certResolver: letsencrypt
+    grafana:
+      rule: "Host(`dash.${BACKEND_DOMAIN}`)"
+      entryPoints: [websecure]
+      service: grafana
+      tls:
+        certResolver: letsencrypt
+    geoip-api:
+      rule: "Host(`geoip.${BACKEND_DOMAIN}`)"
+      entryPoints: [apisecure]
+      service: geoip-api
+      tls:
+        certResolver: letsencrypt
+  services:
+    meyersa-frontend:
+      loadBalancer:
+        servers:
+          - url: http://meyersa-frontend:3000
+    cloudsct-frontend:
+      loadBalancer:
+        servers:
+          - url: http://cloudsct-frontend:3000
+    travel:
+      loadBalancer:
+        servers:
+          - url: http://travel:3000
+    truthradar-frontend:
+      loadBalancer:
+        servers:
+          - url: http://truthradar-frontend:5000
+    truthradar-api:
+      loadBalancer:
+        servers:
+          - url: http://truthradar-api:8000
+    ivt-py:
+      loadBalancer:
+        servers:
+          - url: http://ivt-py:8000
+    grafana:
+      loadBalancer:
+        servers:
+          - url: http://grafana:3000
+    geoip-api:
+      loadBalancer:
+        servers:
+          - url: http://geoip-api:8000

@@ -1,0 +1,9 @@
+[Unit]
+Description=Prepare Oracle Podman workload inputs
+After=local-fs.target iac-bootstrap.service
+PartOf=oracle-workloads.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/iac-oracle-prepare
+RemainAfterExit=yes

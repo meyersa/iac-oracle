@@ -1,0 +1,21 @@
+[Unit]
+Description=Oracle grafana
+After=loki.service mimir.service
+
+[Container]
+ContainerName=oracle-grafana
+Image=docker.io/grafana/grafana:12.4.6@sha256:c2cd7057f6116f708b6ab11dc36089f4b34bcf5065c4457ca6b55daa42a9eb8c
+Pull=missing
+Network=edge.network:alias=grafana
+Network=telemetry.network:alias=grafana
+Volume=grafana-data.volume:/var/lib/grafana:Z
+Volume=/var/lib/iac/oracle/grafana/provisioning:/etc/grafana/provisioning:ro,Z
+Secret=grafana-gf-server-domain,type=env,target=GF_SERVER_DOMAIN
+Secret=grafana-gf-server-root-url,type=env,target=GF_SERVER_ROOT_URL
+Secret=grafana-gf-security-admin-user,type=env,target=GF_SECURITY_ADMIN_USER
+Secret=grafana-gf-security-admin-password,type=env,target=GF_SECURITY_ADMIN_PASSWORD
+Secret=grafana-discord-error-webhook-url,type=env,target=DISCORD_ERROR_WEBHOOK_URL
+
+[Service]
+Restart=on-failure
+TimeoutStartSec=900

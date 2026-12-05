@@ -1,0 +1,17 @@
+[Unit]
+Description=Oracle cloudsct-frontend
+Requires=mongodb.service
+After=mongodb.service
+
+[Container]
+ContainerName=oracle-cloudsct-frontend
+Image=ghcr.io/meyersa/cloudsct-frontend:latest@sha256:5c2f60c4330b3aea99b7bcb1f2a43274df2aa95e2bfaea8db20e7f1a28b2a563
+Pull=missing
+Network=edge.network:alias=cloudsct-frontend
+Network=database.network:alias=cloudsct-frontend
+Secret=cloudsct-frontend-mongo-db,type=env,target=MONGO_DB
+Secret=cloudsct-frontend-mongo-url,type=env,target=MONGO_URL
+
+[Service]
+Restart=on-failure
+TimeoutStartSec=900

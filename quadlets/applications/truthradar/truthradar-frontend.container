@@ -1,0 +1,21 @@
+[Unit]
+Description=Oracle truthradar-frontend
+Requires=mongodb.service
+After=mongodb.service
+
+[Container]
+ContainerName=oracle-truthradar-frontend
+Image=ghcr.io/meyersa/truthradar:latest@sha256:f7f9da682f057fc45a0798900ddbd51e4fa6ab98728a063024ed3c8885d901a9
+Pull=missing
+Network=edge.network:alias=truthradar-frontend
+Network=database.network:alias=truthradar-frontend
+Secret=truthradar-frontend-openai-api-key,type=env,target=OPENAI_API_KEY
+Secret=truthradar-frontend-api-key,type=env,target=API_KEY
+Secret=truthradar-frontend-mongo-db,type=env,target=MONGO_DB
+Secret=truthradar-frontend-mongo-url,type=env,target=MONGO_URL
+Secret=truthradar-frontend-model-api,type=env,target=MODEL_API
+Secret=truthradar-frontend-model-api-key,type=env,target=MODEL_API_KEY
+
+[Service]
+Restart=on-failure
+TimeoutStartSec=900

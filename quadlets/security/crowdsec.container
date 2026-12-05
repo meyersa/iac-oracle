@@ -1,0 +1,21 @@
+[Unit]
+Description=Oracle crowdsec
+After=loki.service
+
+[Container]
+ContainerName=oracle-crowdsec
+Image=docker.io/crowdsecurity/crowdsec:v1.8.2@sha256:65b74942f7e7ed5c60fde4ac15fc4ba715904c398c8b16dd451f4907d90347d4
+Pull=missing
+Network=telemetry.network:alias=crowdsec
+Network=edge.network:alias=crowdsec
+PublishPort=127.0.0.1:6060:6060
+PublishPort=127.0.0.1:8080:8080
+Volume=crowdsec-config.volume:/etc/crowdsec:Z
+Volume=crowdsec-data.volume:/var/lib/crowdsec/data:Z
+Volume=/var/lib/iac/oracle/crowdsec/acquis.yaml:/etc/crowdsec/acquis.yaml:ro,Z
+Secret=crowdsec-crowdsec-webhook,type=env,target=CROWDSEC_WEBHOOK
+Secret=crowdsec-bouncer-key-iptables,type=env,target=BOUNCER_KEY_IPTABLES
+
+[Service]
+Restart=on-failure
+TimeoutStartSec=900

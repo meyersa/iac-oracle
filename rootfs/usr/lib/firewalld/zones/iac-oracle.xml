@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<zone target="default">
+  <short>IAC Oracle</short>
+  <description>SSH and Traefik ingress on the Oracle application host.</description>
+  <service name="ssh"/>
+  <service name="http"/>
+  <service name="https"/>
+  <port port="8443" protocol="tcp"/>
+</zone>

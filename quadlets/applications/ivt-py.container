@@ -1,0 +1,12 @@
+[Unit]
+Description=Oracle ivt-py
+
+[Container]
+ContainerName=oracle-ivt-py
+Image=ghcr.io/meyersa/app-test-py:1ecc577d69624bab428b914d40daa5dc7e716338@sha256:a96c316c68284f584302dfc24175a3d84248e59d3c85a6232914f4d8175e4ab0
+Pull=missing
+Network=edge.network:alias=ivt-py
+
+[Service]
+Restart=on-failure
+TimeoutStartSec=900

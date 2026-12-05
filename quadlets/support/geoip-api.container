@@ -1,0 +1,14 @@
+[Unit]
+Description=Oracle geoip-api
+
+[Container]
+ContainerName=oracle-geoip-api
+Image=ghcr.io/meyersa/app-geoip:07052c544f4a2050abbf1d3e93b1ce464bec0e21@sha256:3004c733bcff51904cfaa4bff9c22e0441fae6ea1592b362e1a5bdd31289a933
+Pull=missing
+Network=edge.network:alias=geoip-api
+Secret=geoip-api-maxmind-id,type=env,target=MAXMIND_ID
+Secret=geoip-api-maxmind-key,type=env,target=MAXMIND_KEY
+
+[Service]
+Restart=on-failure
+TimeoutStartSec=900

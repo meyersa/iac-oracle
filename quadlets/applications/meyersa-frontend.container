@@ -1,0 +1,12 @@
+[Unit]
+Description=Oracle meyersa-frontend
+
+[Container]
+ContainerName=oracle-meyersa-frontend
+Image=ghcr.io/meyersa/app-meyersa-v3:latest@sha256:abc7a46a3f75a04639afcb0bd1f9d1278e440dc6a3567f32ab4a58b2a230272d
+Pull=missing
+Network=edge.network:alias=meyersa-frontend
+
+[Service]
+Restart=on-failure
+TimeoutStartSec=900

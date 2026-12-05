@@ -1,0 +1,18 @@
+[Unit]
+Description=Oracle truthradar-api
+
+[Container]
+ContainerName=oracle-truthradar-api
+Image=ghcr.io/meyersa/truthradar-api:latest@sha256:90df0ad66b116a9822d0bfd7f921398c9b6f5bc816d4781d6a65e01e36efa655
+Pull=missing
+Network=edge.network:alias=truthradar-api
+Secret=truthradar-api-openai-api-key,type=env,target=OPENAI_API_KEY
+Secret=truthradar-api-api-key,type=env,target=API_KEY
+Secret=truthradar-api-mongo-db,type=env,target=MONGO_DB
+Secret=truthradar-api-mongo-url,type=env,target=MONGO_URL
+Secret=truthradar-api-model-api,type=env,target=MODEL_API
+Secret=truthradar-api-model-api-key,type=env,target=MODEL_API_KEY
+
+[Service]
+Restart=on-failure
+TimeoutStartSec=900
