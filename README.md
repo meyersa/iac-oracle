@@ -39,6 +39,16 @@ podman run --rm --network=none --entrypoint bash \
 
 The Quadlet and runtime checks validate image pins, generated startup units, host tools and the offline firewall configuration. The proxy check pulls the pinned Traefik and IVT images, starts them on an isolated network, and verifies an HTTPS request reaches IVT. It uses dummy DNS names and Traefik's local TLS certificate, with ACME disabled and no published host ports. The telemetry check runs the pinned Loki and Mimir images with disposable storage and checks both readiness endpoints. Grafana dashboards, alerting and external endpoint checks can be tested separately once their inputs are defined.
 
+## Runtime validation contract
+
+Oracle production requires every declared workload and both host agents, Alloy and the CrowdSec firewall bouncer. A service is optional only when explicitly deferred for this role. Missing required credentials or endpoints must block production activation. Other host roles can choose their own policy.
+
+Run local validation with synthetic, per-instance inputs and disposable storage. Start with Traefik, IVT, MongoDB, Loki and Mimir. Require `healthy` in `podman ps` when a health check exists. For containers without a health check, verify they stay running without exits or restarts during the observation window. Report running state separately and run any available readiness probes. Test the Traefik-to-IVT response separately to verify routing. Apps can supply dev modes or fixture dependencies as they join the suite. Keep calls to live APIs and secondary-domain DNS or ACME validation in an explicit integration run.
+
+Use logs and the systemd journal for local diagnosis. CI/CD and production validation use a scripted checkout. The shared checkout entry point is pending.
+
+The disposable systemd container test currently reaches the Oracle preparation unit. The full workload target still requires the local bundle and TLS mode to be implemented and exercised. Container validation precedes a disposable VM test of boot, firewall and recovery.
+
 ## Network and state
 
 - `edge` connects Traefik and routed frontends. Rootful Traefik binds TCP 80, 443 and 8443. The Oracle firewall zone opens those ports and SSH. Its metrics port binds to loopback. The file provider avoids mounting a container engine socket.
