@@ -1,0 +1,37 @@
+name: Validate Oracle bootc image
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  BOOTC_BASE: ghcr.io/meyersa/iac-bootc@sha256:3734a68b4957c56d6979b3e1346d27d4a38048a091a1bc1041ec356ad86c04f9
+  IAC_VM_IMAGE_BUILDER_IMAGE: ghcr.io/osbuild/image-builder-cli@sha256:2c452372e4aca25d4acadd78ed65c8677ffba43715df1b5d9915b1d69bce791e
+
+jobs:
+  vm-checkout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Install Podman, QEMU, and UEFI firmware
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends podman qemu-system-x86 qemu-utils ovmf
+
+      - name: Pull the pinned bootc base
+        run: sudo podman pull "$BOOTC_BASE"
+
+      - name: Build and boot the Oracle image
+        env:
+          IAC_VM_FIRMWARE: /usr/share/OVMF/OVMF_CODE_4M.fd
+          IAC_VM_TMPDIR: ${{ runner.temp }}
+        run: ./scripts/test-image.sh --base "$BOOTC_BASE"

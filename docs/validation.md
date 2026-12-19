@@ -40,7 +40,11 @@ On x86-64 Fedora or Fedora WSL, install `image-builder`, `qemu-system-x86-core`,
 
 The guest uses the image's systemd, preparation service, Podman and Quadlets. The test disk adds synthetic secrets and local TLS routes with ACME disabled. It starts Traefik, IVT, MongoDB, Loki and Mimir. The checkout checks MongoDB health, Loki and Mimir readiness, and an HTTPS request through Traefik to IVT. The guest pulls pinned images through QEMU's user-mode network. The launcher publishes no guest ports.
 
-Each run uses a fresh writable disk layer. The launcher shuts down the VM and discards that layer on exit. It retains the generated disk and logs and prints where to find them. The initial Fedora WSL experiment took about five minutes from QEMU launch through checkout. Build a fresh disk after changing the image or test fixtures. This VM test covers the five local workloads. Production bootstrap, the remaining workloads, and a run on GitHub Actions still need validation.
+Each run uses a fresh writable disk layer. The launcher shuts down the VM and discards that layer on exit. It retains the generated disk and logs and prints where to find them. The initial Fedora WSL experiment took about five minutes from QEMU launch through checkout. Build a fresh disk after changing the image or test fixtures.
+
+## GitHub Actions
+
+[The image workflow](../.github/workflows/image.yml) builds the Oracle checkout from a digest-pinned GHCR base and runs the same five-workload checkout on an amd64 Ubuntu runner. It uses the pinned Image Builder container to create the disk, then boots it under QEMU software emulation. The first workflow validates the candidate on pull requests and pushes to main. Oracle image publication, native arm64 boot coverage, and production bootstrap are still pending.
 
 ## Runtime validation contract
 

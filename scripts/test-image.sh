@@ -58,7 +58,14 @@ else
   sudo podman image inspect --format 'Testing Oracle image {{.Id}} ({{.Architecture}})' "$oracle_image"
   python3 "$repo/scripts/build-vm-fixtures.py" > "$run_dir/blueprint.json"
   printf 'Building the test disk. See %s for progress.\n' "$run_dir/image-builder.log"
-  if ! sudo image-builder build --bootc-ref "$oracle_image" --bootc-default-fs ext4 \
+  image_builder=(sudo image-builder)
+  if [[ -n ${IAC_VM_IMAGE_BUILDER_IMAGE:-} ]]; then
+    podman_storage=$(sudo podman info --format '{{.Store.GraphRoot}}')
+    image_builder=(sudo podman run --rm --privileged
+      --volume "$podman_storage:/var/lib/containers/storage"
+      --volume "$run_dir:$run_dir" "$IAC_VM_IMAGE_BUILDER_IMAGE")
+  fi
+  if ! "${image_builder[@]}" build --bootc-ref "$oracle_image" --bootc-default-fs ext4 \
     --blueprint "$run_dir/blueprint.json" --output-dir "$run_dir" --output-name oracle-test qcow2 \
     > "$run_dir/image-builder.log" 2>&1; then
     tail -40 "$run_dir/image-builder.log" >&2
