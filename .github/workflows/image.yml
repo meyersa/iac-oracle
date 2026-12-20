@@ -1,4 +1,4 @@
-name: Validate Oracle bootc image
+name: Build and validate Oracle bootc image
 
 on:
   pull_request:
@@ -10,13 +10,27 @@ permissions:
   contents: read
 
 env:
-  BOOTC_BASE: ghcr.io/meyersa/iac-bootc@sha256:3734a68b4957c56d6979b3e1346d27d4a38048a091a1bc1041ec356ad86c04f9
   IAC_VM_IMAGE_BUILDER_IMAGE: ghcr.io/osbuild/image-builder-cli@sha256:2c452372e4aca25d4acadd78ed65c8677ffba43715df1b5d9915b1d69bce791e
 
 jobs:
+  build:
+    uses: meyersa/iac-ci/.github/workflows/reusable-build-image.yml@main
+    permissions:
+      contents: read
+      packages: write
+    with:
+      build-file: Containerfile
+      build-args: BOOTC_BASE=ghcr.io/meyersa/iac-bootc@sha256:3734a68b4957c56d6979b3e1346d27d4a38048a091a1bc1041ec356ad86c04f9
+      publish: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+
   vm-checkout:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
+    permissions:
+      contents: read
+      packages: read
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -27,12 +41,20 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends podman qemu-system-x86 qemu-utils ovmf
 
-      - name: Pull the pinned bootc base
-        run: sudo podman pull "$BOOTC_BASE"
-
-      - name: Build and boot the Oracle image
+      - name: Boot the published Oracle candidate
         env:
+          IMAGE_DIGEST: ${{ needs.build.outputs.digest }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IAC_VM_FIRMWARE: /usr/share/OVMF/OVMF_CODE_4M.fd
           IAC_VM_FIRMWARE_VARS: /usr/share/OVMF/OVMF_VARS_4M.fd
           IAC_VM_TMPDIR: ${{ runner.temp }}
-        run: ./scripts/test-image.sh --base "$BOOTC_BASE"
+        run: |
+          if [[ ! "$IMAGE_DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]; then
+            printf 'The shared publisher did not return a valid image digest.\n' >&2
+            exit 1
+          fi
+          image="ghcr.io/${GITHUB_REPOSITORY,,}@$IMAGE_DIGEST"
+          authfile="$RUNNER_TEMP/oracle-vm-registry-auth.json"
+          printf '%s' "$REGISTRY_TOKEN" | sudo podman login --authfile "$authfile" --username "$GITHUB_ACTOR" --password-stdin ghcr.io
+          sudo podman pull --authfile "$authfile" "$image"
+          ./scripts/test-image.sh --image "$image"

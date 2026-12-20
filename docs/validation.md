@@ -44,7 +44,7 @@ Each run uses a fresh writable disk layer and a private copy of the OVMF variabl
 
 ## GitHub Actions
 
-[The image workflow](../.github/workflows/image.yml) builds the Oracle checkout from a digest-pinned GHCR base and runs the same five-workload checkout on an amd64 Ubuntu runner. It uses the pinned Image Builder container to create the disk, then boots it under QEMU software emulation. The first workflow validates the candidate on pull requests and pushes to main. Oracle image publication, native arm64 boot coverage, and production bootstrap are still pending.
+[The image workflow](../.github/workflows/image.yml) opts in to `iac-ci/.github/workflows/reusable-build-image.yml` with a digest-pinned GHCR base. Pull requests build without publishing. On `main`, the shared workflow publishes a multi-architecture candidate. A separate amd64 job pulls the exact published digest and uses the pinned Image Builder container and QEMU software emulation to run the five-workload checkout. A VM failure leaves the candidate available for diagnosis. Production promotion, native arm64 boot coverage, and production bootstrap are separate work.
 
 ## Runtime validation contract
 
