@@ -25,8 +25,9 @@ fi
 
 command -v qemu-system-x86_64 qemu-img >/dev/null
 firmware=${IAC_VM_FIRMWARE:-/usr/share/OVMF/OVMF_CODE.fd}
-if [[ ! -r "$firmware" ]]; then
-  printf 'Cannot read UEFI firmware at %s. Set IAC_VM_FIRMWARE to a readable firmware file.\n' "$firmware" >&2
+firmware_vars=${IAC_VM_FIRMWARE_VARS:-/usr/share/OVMF/OVMF_VARS.fd}
+if [[ ! -r "$firmware" || ! -r "$firmware_vars" ]]; then
+  printf 'Cannot read the UEFI firmware pair. Set IAC_VM_FIRMWARE and IAC_VM_FIRMWARE_VARS.\n' >&2
   exit 1
 fi
 
@@ -39,7 +40,7 @@ cleanup_oracle_vm() {
     kill "$vm_pid" 2>/dev/null || true
     wait "$vm_pid" 2>/dev/null || true
   fi
-  rm -f -- "$overlay"
+  rm -f -- "$overlay" "$run_dir/uefi-vars.fd"
 }
 trap cleanup_oracle_vm EXIT
 trap 'exit 130' INT
@@ -80,9 +81,12 @@ else
 fi
 
 qemu-img create -q -f qcow2 -F qcow2 -b "$disk" "$overlay"
+install -m 0600 "$firmware_vars" "$run_dir/uefi-vars.fd"
 printf 'Booting under QEMU. Guest console is in %s\n' "$serial_log"
 qemu-system-x86_64 -machine q35 -accel tcg -cpu max -smp 4 -m 4096 \
-  -bios "$firmware" -drive "file=$overlay,format=qcow2,if=virtio" \
+  -drive "if=pflash,unit=0,format=raw,readonly=on,file=$firmware" \
+  -drive "if=pflash,unit=1,format=raw,file=$run_dir/uefi-vars.fd" \
+  -drive "file=$overlay,format=qcow2,if=virtio" \
   -display none -monitor none -serial "file:$serial_log" \
   -nic user,model=virtio-net-pci -no-reboot &
 vm_pid=$!

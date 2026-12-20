@@ -33,5 +33,6 @@ jobs:
       - name: Build and boot the Oracle image
         env:
           IAC_VM_FIRMWARE: /usr/share/OVMF/OVMF_CODE_4M.fd
+          IAC_VM_FIRMWARE_VARS: /usr/share/OVMF/OVMF_VARS_4M.fd
           IAC_VM_TMPDIR: ${{ runner.temp }}
         run: ./scripts/test-image.sh --base "$BOOTC_BASE"

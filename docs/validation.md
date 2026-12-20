@@ -40,7 +40,7 @@ On x86-64 Fedora or Fedora WSL, install `image-builder`, `qemu-system-x86-core`,
 
 The guest uses the image's systemd, preparation service, Podman and Quadlets. The test disk adds synthetic secrets and local TLS routes with ACME disabled. It starts Traefik, IVT, MongoDB, Loki and Mimir. The checkout checks MongoDB health, Loki and Mimir readiness, and an HTTPS request through Traefik to IVT. The guest pulls pinned images through QEMU's user-mode network. The launcher publishes no guest ports.
 
-Each run uses a fresh writable disk layer. The launcher shuts down the VM and discards that layer on exit. It retains the generated disk and logs and prints where to find them. The initial Fedora WSL experiment took about five minutes from QEMU launch through checkout. Build a fresh disk after changing the image or test fixtures.
+Each run uses a fresh writable disk layer and a private copy of the OVMF variable store. To use another firmware package, set `IAC_VM_FIRMWARE` and `IAC_VM_FIRMWARE_VARS` to its matching code and variable files. The launcher shuts down the VM and discards the writable layer and variable store on exit. It retains the generated disk and logs and prints where to find them. The initial Fedora WSL experiment took about five minutes from QEMU launch through checkout. Build a fresh disk after changing the image or test fixtures.
 
 ## GitHub Actions
 
